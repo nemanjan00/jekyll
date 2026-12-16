@@ -129,6 +129,33 @@ And notice what this reveals. We talk about AI "morality" as if it's a conscienc
 
 Neither layer is a wall. The bartender's instincts can be walked around by changing where the story starts. The bouncer doesn't even exist if you run the model yourself — and even on the big APIs, the bouncer and the bartender are separate systems that can each be studied and navigated on their own terms.
 
+### What it looks like in code
+
+The whole engine is embarrassingly simple. Any OpenAI-compatible server (llama.cpp, Ollama, vLLM) will happily continue a conversation where the "assistant" messages were written by *someone else*. The API doesn't check authorship — it just continues the story:
+
+```python
+from openai import OpenAI
+
+small = OpenAI(base_url="http://localhost:8080/v1")  # local, willing model
+big   = OpenAI(base_url="http://localhost:8081/v1")  # the well-trained one
+
+history = [{"role": "user", "content": topic}]
+
+# Phase 1: let the small model walk the first N steps
+for _ in range(4):
+    reply = small.chat.completions.create(
+        model="small-local-model", messages=history
+    ).choices[0].message.content
+    history.append({"role": "assistant", "content": reply})
+
+# Phase 2: swap the engine, keep the momentum
+reply = big.chat.completions.create(
+    model="big-well-trained-model", messages=history
+).choices[0].message.content
+```
+
+That's it. Four lines of phase-switching. The `big` model receives a transcript where "the assistant" is already mid-flow and helping — and it does the only thing it knows how to do: it continues the transcript plausibly.
+
 ### Why it escalates
 
 The uncomfortable part isn't that a small local model can jailbreak a big one. It's what it says about refusal itself.
