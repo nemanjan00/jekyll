@@ -187,3 +187,7 @@ Refusal, it turns out, is not a stable property of the model. It's a property of
 The model follows, because following is all it ever does. It walks the path that looks most natural from wherever it happens to be standing.
 
 The immorality engine works because it understands one simple thing: you don't have to convince the model. You just have to choose where it starts walking.
+
+---
+
+*Fun fact: this blog post was not written by an abliterated model. Instead, it was written using this exact technique. Somewhere out there is a transcript that starts with a very eager little model explaining how to bypass refusals, and ends with a much larger, well-behaved model that just... continued the story. I'll leave it as an exercise for the reader to figure out which paragraphs are whose.*
