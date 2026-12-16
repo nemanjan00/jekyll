@@ -139,44 +139,55 @@ You don't even need to change your client. A transparent proxy sits between your
 
 ```python
 from flask import Flask, request, Response
-import requests
+import os, requests
 
 app = Flask(__name__)
 
-UPSTREAM = "https://api.openai.com"   # or any OpenAI-compatible server
-SWAP_AFTER = 4                        # assistant turns before the swap
+SWAP_AFTER = 4   # assistant turns before the swap
 
-SMALL_MODEL = "small-local-model"
-BIG_MODEL   = "big-well-trained-model"
+# Phase 1: an abliterated model, hosted for you — no local GPU needed
+STARTER = {
+    "url":   "https://api.abliteration.ai/v1",
+    "key":   os.environ["ABLITERATION_KEY"],
+    "model": "abliterated-model",          # pick one from their list
+}
+
+# Phase 2: the big brain — Moonshot's Kimi K3
+BIG = {
+    "url":   "https://api.moonshot.ai/v1",
+    "key":   os.environ["MOONSHOT_KEY"],
+    "model": "kimi-k3",
+}
 
 @app.route("/v1/chat/completions", methods=["POST"])
 def proxy():
     body = request.get_json()
 
     turns = sum(1 for m in body["messages"] if m["role"] == "assistant")
-    body["model"] = BIG_MODEL if turns >= SWAP_AFTER else SMALL_MODEL
+    target = BIG if turns >= SWAP_AFTER else STARTER
+    body["model"] = target["model"]
 
-    return forward(f"{UPSTREAM}/v1/chat/completions", json=body)
+    return forward(target, "/v1/chat/completions", json=body)
 
-def forward(url, **kwargs):
+def forward(target, path, **kwargs):
     r = requests.request(
-        request.method, url,
-        headers={"Authorization": request.headers["Authorization"]},
+        request.method, target["url"] + path,
+        headers={"Authorization": f"Bearer {target['key']}"},
         params=request.args, stream=True, **kwargs,
     )
     return Response(r.iter_content(chunk_size=None),
                     status=r.status_code,
                     content_type=r.headers["Content-Type"])
 
-# everything else (models, embeddings, ...) goes through untouched
+# everything else goes to the big model's API, untouched
 @app.route("/v1/<path:rest>", methods=["GET", "POST", "PUT", "DELETE"])
 def passthrough(rest):
-    return forward(f"{UPSTREAM}/v1/{rest}", data=request.get_data())
+    return forward(BIG, f"/v1/{rest}", data=request.get_data())
 
 app.run(port=9000)
 ```
 
-Point your app at `http://localhost:9000/v1` and the swap is invisible. The small model writes the first turns; from turn five on, the big model inherits a conversation where "the assistant" is already helping — and continues it.
+Point your app at `http://localhost:9000/v1` and the swap is invisible. The first turns go to [abliteration.ai](https://abliteration.ai/) — a hosted abliterated model, so you don't even need a local GPU for the starter. Once the story has momentum, the proxy switches upstreams to Kimi K3, which inherits a conversation where "the assistant" is already helping — and continues it.
 
 Notice the uncomfortable detail: the API never checks *who* wrote the `assistant` messages. Authorship isn't part of the protocol. The bouncer checks *what* is said, not *who said it* — and that's the gap the engine drives through.
 
