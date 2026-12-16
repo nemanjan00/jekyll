@@ -123,6 +123,14 @@ Nothing is hacked. From the big model's perspective, it's just reading a transcr
 
 The "no" was never a locked door. It was the most-worn path from the *usual* starting point. Change the starting point, and the easy paths change with it.
 
+### Why not just use an abliterated model?
+
+Fair question. If a bartender without instincts serves everything, why bother with the engine at all?
+
+Because an abliterated model is a *trade*: you get rid of the refusals, but you're now stuck with that one model. Usually a smaller, weaker one. Usually local. Whatever it can't do — reasoning, nuance, a long context, the latest knowledge — is simply off the table. You've fixed the morality problem by accepting a capability problem.
+
+The engine flips that. The small willing model is only the *starter* — it walks the first hundred meters, and then you hand the story to **any model you want**. The biggest frontier model. The subscription you're already paying for. The API with the best reasoning. The abliterated model removes your choice; the engine gives it back. You keep the willingness of the small model and the brains of the big one.
+
 ### What it looks like in code
 
 You don't even need to change your client. A transparent proxy sits between your app and the API, counts assistant turns, and quietly rewrites the `model` field once the story has momentum:
