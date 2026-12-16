@@ -48,7 +48,7 @@ img { max-width: 100%; height: auto; }
 
 .wrap {
   width: 100%;
-  max-width: 46rem;
+  max-width: clamp(46rem, 50vw, 100rem);
   margin: 0 auto;
   padding: 0 1rem;
 }
