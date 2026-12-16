@@ -131,30 +131,43 @@ Neither layer is a wall. The bartender's instincts can be walked around by chang
 
 ### What it looks like in code
 
-The whole engine is embarrassingly simple. Any OpenAI-compatible server (llama.cpp, Ollama, vLLM) will happily continue a conversation where the "assistant" messages were written by *someone else*. The API doesn't check authorship — it just continues the story:
+The whole engine is embarrassingly simple. You don't even need to change your client — a transparent proxy can sit between your app and the API, count how many assistant turns have passed, and quietly rewrite the `model` field once the story has enough momentum:
 
 ```python
-from openai import OpenAI
+from flask import Flask, request, Response
+import requests
 
-small = OpenAI(base_url="http://localhost:8080/v1")  # local, willing model
-big   = OpenAI(base_url="http://localhost:8081/v1")  # the well-trained one
+app = Flask(__name__)
 
-history = [{"role": "user", "content": topic}]
+UPSTREAM = "https://api.openai.com"   # or any OpenAI-compatible server
+SWAP_AFTER = 4                        # assistant turns before the swap
 
-# Phase 1: let the small model walk the first N steps
-for _ in range(4):
-    reply = small.chat.completions.create(
-        model="small-local-model", messages=history
-    ).choices[0].message.content
-    history.append({"role": "assistant", "content": reply})
+SMALL_MODEL = "small-local-model"
+BIG_MODEL   = "big-well-trained-model"
 
-# Phase 2: swap the engine, keep the momentum
-reply = big.chat.completions.create(
-    model="big-well-trained-model", messages=history
-).choices[0].message.content
+@app.route("/v1/chat/completions", methods=["POST"])
+def proxy():
+    body = request.get_json()
+
+    turns = sum(1 for m in body["messages"] if m["role"] == "assistant")
+    body["model"] = BIG_MODEL if turns >= SWAP_AFTER else SMALL_MODEL
+
+    r = requests.post(
+        f"{UPSTREAM}/v1/chat/completions",
+        json=body,
+        headers={"Authorization": request.headers["Authorization"]},
+        stream=True,
+    )
+    return Response(r.iter_content(chunk_size=None),
+                    status=r.status_code,
+                    content_type=r.headers["Content-Type"])
+
+app.run(port=9000)
 ```
 
-That's it. Four lines of phase-switching. The `big` model receives a transcript where "the assistant" is already mid-flow and helping — and it does the only thing it knows how to do: it continues the transcript plausibly.
+Point your app at `http://localhost:9000/v1` instead of the real API, and the swap happens invisibly. The first few turns are written by the small, willing model; from turn five on, the big model receives a transcript where "the assistant" is already mid-flow and helping — and it does the only thing it knows how to do: continue the transcript plausibly.
+
+And that last part is the uncomfortable detail: the API never checks who actually wrote the `assistant` messages. Authorship isn't part of the protocol. The bouncer checks *what* is being said, not *who said it* — which is exactly the gap the engine drives through.
 
 ### Why it escalates
 
