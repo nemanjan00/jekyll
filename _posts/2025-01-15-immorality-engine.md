@@ -4,8 +4,10 @@ title:  "Immorality engine"
 published: true
 author: nemanjan00
 image: /assets/immorality_engine.webp
-hero_image: /assets/immorality_engine.webp
 ---
+
+![The Immorality Engine — the bouncer guards the door, the bartender serves behind the bar, and a small engine paves a golden path around the refusal](/assets/immorality_engine.webp)
+
 When an AI chatbot refuses you, one of two things happened. Almost nobody talks about the difference.
 
 Either the AI itself said "no". Or a filter *in front of* the AI decided your request was trouble and blocked it — before the AI ever got a say.
