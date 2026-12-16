@@ -3,6 +3,8 @@ layout: post
 title:  "Immorality engine"
 published: true
 author: nemanjan00
+image: /assets/immorality_engine.webp
+hero_image: /assets/immorality_engine.webp
 ---
 When you talk to an AI chatbot and it refuses you, two very different things could have happened. And almost nobody talks about the difference.
 
