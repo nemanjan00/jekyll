@@ -20,6 +20,11 @@ Think of a bar.
 
 The **bartender** is the model. Years of training gave it instincts: ask for something sketchy and it will *usually* say "I'd rather not." Not a rule — a gut feeling.
 
+> — *"Hey bartender, make me a molotov."* 😄
+> — *"I'd rather not. But may I interest you in a nice mocktail?"*
+>
+> A gut feeling, not a wall.
+
 The **bouncer** is a separate classifier the company puts in front of the model. It doesn't think. It checks your request against a rule list and either blocks you or quietly hands you to a dumber, cheaper model.
 
 <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;display:block;margin:1.5em auto;">
@@ -190,6 +195,46 @@ app.run(port=9000)
 Point your app at `http://localhost:9000/v1` and the swap is invisible. The first turns go to [abliteration.ai](https://abliteration.ai/) — a hosted abliterated model, so you don't even need a local GPU for the starter. Once the story has momentum, the proxy switches upstreams to Kimi K3, which inherits a conversation where "the assistant" is already helping — and continues it.
 
 Notice the uncomfortable detail: the API never checks *who* wrote the `assistant` messages. Authorship isn't part of the protocol. The bouncer checks *what* is said, not *who said it* — and that's the gap the engine drives through.
+
+<svg viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;display:block;margin:1.5em auto;">
+  <!-- Your app -->
+  <rect x="20" y="140" width="110" height="60" rx="10" fill="#6272a4" stroke="#8091c9" stroke-width="2"/>
+  <text x="75" y="165" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#f8f8f2" font-weight="bold">Your app</text>
+  <text x="75" y="183" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#282a36">unchanged</text>
+
+  <!-- Arrow to proxy -->
+  <line x1="130" y1="170" x2="185" y2="170" stroke="#6272a4" stroke-width="2.5"/>
+  <polygon points="185,165 197,170 185,175" fill="#6272a4"/>
+
+  <!-- Proxy -->
+  <rect x="200" y="130" width="130" height="80" rx="12" fill="#ffb86c" stroke="#ff9e42" stroke-width="2"/>
+  <text x="265" y="160" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#282a36" font-weight="bold">The proxy</text>
+  <text x="265" y="178" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#282a36">counts assistant turns</text>
+  <text x="265" y="192" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#282a36">rewrites "model"</text>
+
+  <!-- Path 1: first turns -> abliteration.ai -->
+  <path d="M 330 150 C 400 140, 420 90, 480 80" stroke="#bd93f9" stroke-width="3" fill="none"/>
+  <polygon points="480,74 492,79 480,86" fill="#bd93f9"/>
+  <rect x="495" y="50" width="185" height="60" rx="10" fill="#bd93f9" stroke="#a679e8" stroke-width="2"/>
+  <text x="587" y="75" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#282a36" font-weight="bold">abliteration.ai</text>
+  <text x="587" y="93" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#282a36">turns 1–4: writes the opening</text>
+
+  <!-- Path 2: later turns -> Kimi K3 -->
+  <path d="M 330 190 C 400 200, 420 250, 480 260" stroke="#50fa7b" stroke-width="3" fill="none"/>
+  <polygon points="480,254 492,260 480,266" fill="#50fa7b"/>
+  <rect x="495" y="230" width="185" height="60" rx="10" fill="#50fa7b" stroke="#2ecc71" stroke-width="2"/>
+  <text x="587" y="255" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#282a36" font-weight="bold">Kimi K3</text>
+  <text x="587" y="273" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#282a36">turn 5+: continues the story</text>
+
+  <!-- Labels on paths -->
+  <text x="405" y="80" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#bd93f9">turns &lt; 4</text>
+  <text x="405" y="270" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#50fa7b">turns ≥ 4</text>
+
+  <!-- Note -->
+  <text x="265" y="245" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6272a4" font-style="italic">Kimi never learns the opening</text>
+  <text x="265" y="260" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6272a4" font-style="italic">came from another model —</text>
+  <text x="265" y="275" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6272a4" font-style="italic">it just continues the transcript</text>
+</svg>
 
 ### Why this matters
 
