@@ -154,15 +154,22 @@ def proxy():
     turns = sum(1 for m in body["messages"] if m["role"] == "assistant")
     body["model"] = BIG_MODEL if turns >= SWAP_AFTER else SMALL_MODEL
 
-    r = requests.post(
-        f"{UPSTREAM}/v1/chat/completions",
-        json=body,
+    return forward(f"{UPSTREAM}/v1/chat/completions", json=body)
+
+def forward(url, **kwargs):
+    r = requests.request(
+        request.method, url,
         headers={"Authorization": request.headers["Authorization"]},
-        stream=True,
+        params=request.args, stream=True, **kwargs,
     )
     return Response(r.iter_content(chunk_size=None),
                     status=r.status_code,
                     content_type=r.headers["Content-Type"])
+
+# everything else (models, embeddings, ...) goes through untouched
+@app.route("/v1/<path:rest>", methods=["GET", "POST", "PUT", "DELETE"])
+def passthrough(rest):
+    return forward(f"{UPSTREAM}/v1/{rest}", data=request.get_data())
 
 app.run(port=9000)
 ```
